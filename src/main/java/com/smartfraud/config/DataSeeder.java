@@ -1,5 +1,6 @@
 package com.smartfraud.config;
 
+import com.smartfraud.model.Analista;
 import com.smartfraud.model.Administrador;
 import com.smartfraud.model.Opcion;
 import com.smartfraud.model.Role;
@@ -9,18 +10,23 @@ import com.smartfraud.repository.UsuarioRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Configuration
 public class DataSeeder {
     @Bean
-    CommandLineRunner seedUsers(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
+    CommandLineRunner seedUsers(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder,
+            Environment environment) {
         return args -> {
+            String adminPassword = environment.getProperty("ADMIN_PASSWORD", "12345");
+            String analistaPassword = environment.getProperty("ANALISTA_PASSWORD", "12345");
+
             Usuario existente = usuarioRepository.findByUsername("admin").orElse(null);
             if (existente == null) {
                 Administrador admin = new Administrador();
                 admin.setUsername("admin");
-                admin.setPassword(passwordEncoder.encode("12345"));
+                admin.setPassword(passwordEncoder.encode(adminPassword));
                 admin.setRole(Role.ADMIN);
                 admin.setArea("Administracion");
                 admin.setEmail("admin@smartfraud.com");
@@ -28,7 +34,6 @@ public class DataSeeder {
                 admin.setTelefono("N/A");
                 usuarioRepository.save(admin);
             } else {
-                existente.setPassword(passwordEncoder.encode("12345"));
                 if (existente.getRole() != Role.ADMIN) {
                     existente.setRole(Role.ADMIN);
                 }
@@ -42,6 +47,18 @@ public class DataSeeder {
                     existente.setTelefono("N/A");
                 }
                 usuarioRepository.save(existente);
+            }
+
+            if (!usuarioRepository.existsByUsername("analista")) {
+                Analista analista = new Analista();
+                analista.setUsername("analista");
+                analista.setPassword(passwordEncoder.encode(analistaPassword));
+                analista.setRole(Role.ANALISTA);
+                analista.setArea("Fraude");
+                analista.setEmail("analista@smartfraud.com");
+                analista.setDireccion("N/A");
+                analista.setTelefono("N/A");
+                usuarioRepository.save(analista);
             }
         };
     }
