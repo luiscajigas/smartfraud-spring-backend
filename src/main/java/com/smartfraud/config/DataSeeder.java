@@ -21,6 +21,8 @@ public class DataSeeder {
         return args -> {
             String adminPassword = environment.getProperty("ADMIN_PASSWORD", "12345");
             String analistaPassword = environment.getProperty("ANALISTA_PASSWORD", "12345");
+            boolean resetSeededPasswords = Boolean
+                    .parseBoolean(environment.getProperty("SEED_RESET_PASSWORDS", "false"));
 
             Usuario existente = usuarioRepository.findByUsername("admin").orElse(null);
             if (existente == null) {
@@ -49,7 +51,8 @@ public class DataSeeder {
                 usuarioRepository.save(existente);
             }
 
-            if (!usuarioRepository.existsByUsername("analista")) {
+            Usuario analistaExistente = usuarioRepository.findByUsername("analista").orElse(null);
+            if (analistaExistente == null) {
                 Analista analista = new Analista();
                 analista.setUsername("analista");
                 analista.setPassword(passwordEncoder.encode(analistaPassword));
@@ -59,6 +62,23 @@ public class DataSeeder {
                 analista.setDireccion("N/A");
                 analista.setTelefono("N/A");
                 usuarioRepository.save(analista);
+            } else {
+                if (analistaExistente.getRole() != Role.ANALISTA) {
+                    analistaExistente.setRole(Role.ANALISTA);
+                }
+                if (analistaExistente.getEmail() == null) {
+                    analistaExistente.setEmail("analista@smartfraud.com");
+                }
+                if (analistaExistente.getDireccion() == null) {
+                    analistaExistente.setDireccion("N/A");
+                }
+                if (analistaExistente.getTelefono() == null) {
+                    analistaExistente.setTelefono("N/A");
+                }
+                if (resetSeededPasswords && analistaPassword != null && !analistaPassword.isBlank()) {
+                    analistaExistente.setPassword(passwordEncoder.encode(analistaPassword));
+                }
+                usuarioRepository.save(analistaExistente);
             }
         };
     }
