@@ -22,7 +22,7 @@ public class FraudeService implements IFraudeService {
         if (transaccion == null) {
             throw new IllegalArgumentException("La transacción es requerida");
         }
-        for (ReglaFraude regla : reglas) {
+        for (ReglaFraude regla : reglas) {  //
             ReglaResultado resultado = regla.evaluar(transaccion);
             if (resultado == null) {
                 continue;
